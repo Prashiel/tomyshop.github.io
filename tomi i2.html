@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TomyShop</title>
+
+<style>
+body { margin:0; font-family:Arial; background:#111; color:white; }
+
+.navbar {
+  display:flex;
+  justify-content:space-between;
+  padding:15px;
+  background:black;
+}
+
+.navbar h1 { color:red; }
+
+.navbar button {
+  background:red;
+  border:none;
+  color:white;
+  padding:8px;
+  margin-left:5px;
+  cursor:pointer;
+}
+
+.menu {
+  display:none;
+  background:#222;
+  padding:10px;
+}
+
+.menu a {
+  display:block;
+  padding:8px;
+  cursor:pointer;
+}
+
+.section { display:none; padding:20px; }
+.active { display:block; }
+
+.product {
+  background:#222;
+  padding:15px;
+  margin-bottom:15px;
+  border-radius:10px;
+}
+
+.product img { width:100%; border-radius:10px; }
+
+.box {
+  display:none;
+  position:fixed;
+  top:15%;
+  left:10%;
+  width:80%;
+  background:black;
+  padding:20px;
+  border-radius:10px;
+}
+.box input {
+  width:100%;
+  margin:10px 0;
+  padding:10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <h1>TomyShop</h1>
+  <div>
+    <button onclick="toggleMenu()">☰</button>
+    <button id="authBtn" onclick="handleAuth()">Login</button>
+  </div>
+</div>
+
+<!-- MENU -->
+<div class="menu" id="menu">
+  <a onclick="showSection('shop')">Shop</a>
+  <a onclick="showSection('about')">About</a>
+  <a onclick="showSection('store')">Store</a>
+  <a id="profileMenu" onclick="showSection('profile')" style="display:none;">Profile</a>
+</div>
+
+<!-- SHOP -->
+<div id="shop" class="section active">
+  <h2>Produk 🔧</h2>
+
+  <div class="product">
+    <img src="paket kirian.jpg" style="width: 350px;"
+    <h4>paket kirian</h4>
+    <p>Rp 75.000</p>
+  </div>
+
+  <div class="product">
+    <img src="kampas.png" style="width: 350px;"
+
+    <h4>Kampas Rem Motor</h4>
+    <p>Rp 45.000</p>
+  </div>
+
+  <div class="product">
+    <img src="busi.jpg" style="width: 350px;"
+    <h4>Busi</h4>
+    <p>Rp 30.000</p>
+  </div>
+
+  <div class="product">
+    <img src="karbulator.webp" style="width: 350px;"
+    <h4>karbu</h4>
+    <p>Rp 120.000</p>
+  </div>
+
+  
+
+</div>
+
+<!-- ABOUT -->
+<div id="about" class="section">
+  <h2>Tentang TomyShop</h2>
+  <p>
+    TomyShop adalah toko sparepart motor terpercaya yang menyediakan berbagai kebutuhan kendaraan Anda 
+    mulai dari oli, kampas rem, busi, hingga aki dengan kualitas terbaik.
+  </p>
+  <p>
+    Kami berkomitmen memberikan harga yang kompetitif, pelayanan cepat, dan produk original agar 
+    performa motor Anda tetap maksimal dan aman digunakan sehari-hari.
+  </p>
+</div>
+
+<!-- STORE -->
+<div id="store" class="section">
+  <h2>Informasi Toko</h2>
+  <p>📍 Jakarta, Indonesia</p>
+
+  <h3>Jam Operasional</h3>
+  <p>Senin - Sabtu: 08.00 - 17.00</p>
+
+  <h3>Metode Pembayaran</h3>
+  <p>💳 Transfer Bank (BCA, BRI, Mandiri)</p>
+  <p>📱 E-Wallet (OVO, DANA, GoPay, ShopeePay)</p>
+  <p>💵 COD (Bayar di Tempat)</p>
+</div>
+
+<!-- PROFILE -->
+<div id="profile" class="section">
+  <h2>Profil Saya</h2>
+
+  <p>Username: <span id="profileUser">-</span></p>
+
+  <h3>Edit Username</h3>
+  <input id="newUser" placeholder="Username baru">
+  <button onclick="updateUsername()">Update</button>
+
+  <h3>Ganti Password</h3>
+  <input id="oldPass" type="password" placeholder="Password lama">
+  <input id="newPass" type="password" placeholder="Password baru">
+  <button onclick="changePassword()">Ganti Password</button>
+</div>
+
+<!-- LOGIN -->
+<div class="box" id="loginBox">
+  <h3>Login</h3>
+  <input id="loginUser" placeholder="Username">
+  <input id="loginPass" type="password" placeholder="Password">
+  <button onclick="login()">Masuk</button>
+  <p onclick="openRegister()" style="color:red;cursor:pointer;">Daftar</p>
+</div>
+
+<!-- REGISTER -->
+<div class="box" id="registerBox">
+  <h3>Daftar</h3>
+  <input id="regUser" placeholder="Username">
+  <input id="regPass" type="password" placeholder="Password">
+  <button onclick="register()">Daftar</button>
+</div>
+
+<script>
+let users = [];
+let currentUser = null;
+
+/* MENU */
+function toggleMenu() {
+  let menu = document.getElementById("menu");
+
+  menu.style.display = (menu.style.display === "block") ? "none" : "block";
+}
+
+/* NAVIGATION */
+function showSection(id){
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.getElementById("menu").style.display = "none";
+}
+
+/* AUTH BUTTON (LOGIN / LOGOUT) */
+function handleAuth(){
+  if(currentUser){
+    logout();
+  } else {
+    openLogin();
+  }
+}
+
+/* LOGIN TOGGLE */
+function openLogin(){
+  let box = document.getElementById("loginBox");
+  box.style.display = (box.style.display === "block") ? "none" : "block";
+  document.getElementById("registerBox").style.display = "none";
+}
+
+/* REGISTER TOGGLE */
+function openRegister(){
+  let box = document.getElementById("registerBox");
+  box.style.display = (box.style.display === "block") ? "none" : "block";
+  document.getElementById("loginBox").style.display = "none";
+}
+
+/* REGISTER */
+function register(){
+  let user = document.getElementById("regUser").value;
+  let pass = document.getElementById("regPass").value;
+
+  users.push({user, pass});
+  alert("Akun dibuat!");
+  document.getElementById("registerBox").style.display = "none";
+}
+
+/* LOGIN */
+function login(){
+  let user = document.getElementById("loginUser").value;
+  let pass = document.getElementById("loginPass").value;
+
+  let found = users.find(u => u.user === user && u.pass === pass);
+
+  if(found){
+    currentUser = found;
+
+    document.getElementById("profileUser").innerText = user;
+    document.getElementById("loginBox").style.display = "none";
+
+    document.getElementById("profileMenu").style.display = "block";
+    document.getElementById("authBtn").innerText = "Logout";
+
+    alert("Login berhasil!");
+  } else {
+    alert("Username / Password salah!");
+  }
+}
+
+/* LOGOUT */
+function logout(){
+  currentUser = null;
+
+  document.getElementById("profileMenu").style.display = "none";
+  document.getElementById("authBtn").innerText = "Login";
+  document.getElementById("profileUser").innerText = "-";
+
+  alert("Logout berhasil!");
+}
+
+/* PROFILE */
+function updateUsername(){
+  if(currentUser){
+    let newUser = document.getElementById("newUser").value;
+    currentUser.user = newUser;
+    document.getElementById("profileUser").innerText = newUser;
+    alert("Username diupdate!");
+  }
+}
+
+function changePassword(){
+  let oldPass = document.getElementById("oldPass").value;
+  let newPass = document.getElementById("newPass").value;
+
+  if(currentUser && currentUser.pass === oldPass){
+    currentUser.pass = newPass;
+    alert("Password berhasil diganti!");
+  } else {
+    alert("Password lama salah!");
+  }
+}
+</script>
+
+</body>
+</html>
